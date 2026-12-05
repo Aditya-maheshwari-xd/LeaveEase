@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { localMonth } from '../dates'
 
 export default function TeamReport() {
-  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7))
+  const [month, setMonth] = useState(localMonth())
   const [rows, setRows] = useState([])
   useEffect(() => { api.teamReport(month).then(setRows) }, [month])
 

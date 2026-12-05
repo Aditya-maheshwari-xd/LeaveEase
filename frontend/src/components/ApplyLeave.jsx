@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { api } from '../api'
+import { localDate } from '../dates'
 
 export default function ApplyLeave({ onApplied }) {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localDate()
   const [form, setForm] = useState({ type: 'CASUAL', startDate: today, endDate: today, reason: '' })
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)

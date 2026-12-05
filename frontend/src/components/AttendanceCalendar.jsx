@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { localDate, localMonth } from '../dates'
 
 const LABEL = {
   PRESENT: 'Present', WORK_FROM_HOME: 'WFH', ABSENT: 'Absent', ON_LEAVE: 'Leave',
   WEEKEND: '', HOLIDAY: 'Holiday', NOT_MARKED: 'Not marked', UPCOMING: '',
 }
 
-const thisMonth = () => new Date().toISOString().slice(0, 7)
+const thisMonth = () => localMonth()
 
 function shift(month, by) {
   const [y, m] = month.split('-').map(Number)
@@ -34,7 +35,7 @@ export default function AttendanceCalendar() {
 
   if (!view) return null
   const firstWeekday = (new Date(view.days[0].date).getDay() + 6) % 7 // Monday first
-  const today = new Date().toISOString().slice(0, 10)
+  const today = localDate()
 
   return (
     <section className="panel">

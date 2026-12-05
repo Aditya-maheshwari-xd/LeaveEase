@@ -103,6 +103,13 @@ mvn test
 - `LeaveServiceTest` – balance checks, overlap, backdating, cross-year, approval permissions, double decisions (Mockito, fixed clock)
 - `LeaveRequestRepositoryTest` – overlap query edges and balance sums against H2
 
+```bash
+cd frontend
+npm test
+```
+
+- `dates.test.js` – "today" and the current month use the browser's local date, not UTC (checked in IST around midnight)
+
 ## Possible improvements
 - Replace the header-based user with Spring Security + JWT
 - Email the manager when a request is raised
