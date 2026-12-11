@@ -76,11 +76,15 @@ public class LeaveRequest {
         this.managerComment = comment;
     }
 
-    public void cancel() {
+    /**
+     * @param today the current date in the company's time zone, taken from the injected clock
+     *              (not the server's own time zone)
+     */
+    public void cancel(LocalDate today) {
         if (status == Status.REJECTED || status == Status.CANCELLED) {
             throw new IllegalStateException("Request is already " + status.name().toLowerCase());
         }
-        if (status == Status.APPROVED && !startDate.isAfter(LocalDate.now())) {
+        if (status == Status.APPROVED && !startDate.isAfter(today)) {
             throw new IllegalStateException("Approved leave that has already started cannot be cancelled");
         }
         this.status = Status.CANCELLED;

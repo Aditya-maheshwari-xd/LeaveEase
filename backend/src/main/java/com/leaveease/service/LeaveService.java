@@ -106,7 +106,7 @@ public class LeaveService {
         }
         boolean wasApproved = request.getStatus() == Status.APPROVED;
         try {
-            request.cancel();
+            request.cancel(LocalDate.now(clock));
         } catch (IllegalStateException e) {
             throw ApiException.conflict(e.getMessage());
         }

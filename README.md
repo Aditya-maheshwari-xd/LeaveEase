@@ -28,6 +28,7 @@ A web app for a small team: employees apply for leave and mark daily attendance,
 | Leave can't start in the past; sick leave can be backdated up to 7 days | `LeaveService.apply` |
 | Leave can't span two calendar years (balances are per year) | `LeaveService.apply` |
 | Only the employee's own manager can approve, and only once | `LeaveService.decide`, `LeaveRequest.decide` |
+| Approved leave can only be cancelled before its first day, judged in the company time zone | `LeaveRequest.cancel` |
 | Attendance can't be marked for future dates, weekends, holidays, or days on approved leave | `AttendanceService.mark` |
 
 Annual allowances: casual 12, sick 10, earned 15 (see `LeaveType`).

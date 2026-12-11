@@ -1,5 +1,6 @@
 package com.leaveease.service;
 
+import com.leaveease.domain.Attendance;
 import com.leaveease.domain.Employee;
 import com.leaveease.domain.Holiday;
 import com.leaveease.domain.LeaveRequest;
@@ -157,6 +158,59 @@ class LeaveServiceTest {
         assertThatThrownBy(() -> service.decide(1L, 10L, Status.APPROVED, null))
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("pending");
+    }
+
+    @Test
+    void approvedFutureLeaveCanBeCancelledAndAttendanceIsCleared() {
+        LeaveRequest r = new LeaveRequest(rahul, LeaveType.CASUAL, TODAY.plusDays(1), TODAY.plusDays(2), 2, null);
+        r.setId(10L);
+        r.decide(Status.APPROVED, manager, null);
+        when(leaves.findById(10L)).thenReturn(Optional.of(r));
+        Attendance onLeave = new Attendance(rahul, TODAY.plusDays(1), Attendance.Status.ON_LEAVE, null);
+        when(attendance.findByEmployeeIdAndDateBetweenOrderByDate(eq(2L), any(), any())).thenReturn(List.of(onLeave));
+
+        service.cancel(2L, 10L);
+
+        assertThat(r.getStatus()).isEqualTo(Status.CANCELLED);
+        verify(attendance).delete(onLeave);
+    }
+
+    @Test
+    void approvedLeaveThatStartsTodayCannotBeCancelled() {
+        LeaveRequest r = new LeaveRequest(rahul, LeaveType.CASUAL, TODAY, TODAY.plusDays(1), 2, null);
+        r.decide(Status.APPROVED, manager, null);
+        when(leaves.findById(10L)).thenReturn(Optional.of(r));
+
+        assertThatThrownBy(() -> service.cancel(2L, 10L))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("already started");
+        assertThat(r.getStatus()).isEqualTo(Status.APPROVED);
+    }
+
+    @Test
+    void cancelUsesTheCompanyTimeZoneNotTheServers() {
+        // 00:30 on Mon 2 Mar in India is still Sun 1 Mar 19:00 in UTC, where many servers run.
+        ZoneId india = ZoneId.of("Asia/Kolkata");
+        Clock clock = Clock.fixed(TODAY.atTime(0, 30).atZone(india).toInstant(), india);
+        LeaveService indiaService = new LeaveService(leaves, employees, holidays, attendance, clock);
+
+        LeaveRequest r = new LeaveRequest(rahul, LeaveType.CASUAL, TODAY, TODAY, 1, null);
+        r.decide(Status.APPROVED, manager, null);
+        when(leaves.findById(10L)).thenReturn(Optional.of(r));
+
+        // The leave has already started in India, so it must not be cancellable.
+        assertThatThrownBy(() -> indiaService.cancel(2L, 10L))
+                .hasMessageContaining("already started");
+    }
+
+    @Test
+    void employeeCannotCancelSomeoneElsesRequest() {
+        LeaveRequest r = new LeaveRequest(manager, LeaveType.CASUAL, TODAY.plusDays(1), TODAY.plusDays(1), 1, null);
+        when(leaves.findById(10L)).thenReturn(Optional.of(r));
+
+        assertThatThrownBy(() -> service.cancel(2L, 10L))
+                .isInstanceOf(ApiException.class)
+                .satisfies(e -> assertThat(((ApiException) e).getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
     }
 
     @Test

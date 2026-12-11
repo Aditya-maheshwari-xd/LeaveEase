@@ -30,7 +30,7 @@ class LeaveRequestRepositoryTest {
     private LeaveRequest save(LocalDate start, LocalDate end, int days, Status status) {
         LeaveRequest r = new LeaveRequest(rahul, LeaveType.CASUAL, start, end, days, null);
         if (status == Status.CANCELLED) {
-            r.cancel();
+            r.cancel(start);
         }
         return leaves.save(r);
     }
